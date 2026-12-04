@@ -18,7 +18,7 @@ test.describe.serial('stackpot draw', () => {
 	});
 
 	test.afterAll(async () => {
-		await context.close();
+		await context?.close();
 	});
 
 	test(`stackpot: ${POSTCODE} has not won`, async () => {

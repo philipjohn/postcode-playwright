@@ -37,10 +37,9 @@ export async function loginAndBlockNetworks(browser) {
 	// Dismiss the cookie notice that appears on first visit
 	await page.getByRole('button', { name: 'No thanks' }).click();
 
-	// Open the sign-in modal. The site serves different homepage layouts: the classic one has
-	// several "Sign in" buttons (hidden mobile nav, hidden modal, visible desktop nav) while
-	// the newer landing page has a single header button. Click whichever one is visible.
-	await page.getByRole('button', { name: 'Sign in' }).filter({ visible: true }).first().click();
+	// Open the sign-in modal. There are multiple "Sign in" buttons in the DOM (mobile nav,
+	// sign-in modal, and desktop nav); nth(2) targets the desktop navigation button.
+	await page.getByRole('button', { name: 'Sign in' }).nth(2).click();
 
 	// Fill in postcode and email within the sign-in modal.
 	await page.getByRole('textbox', { name: 'Your postcode Your postcode' }).fill(POSTCODE.toLowerCase());

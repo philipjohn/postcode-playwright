@@ -17,7 +17,7 @@ test.describe.serial('midday draws', () => {
 	});
 
 	test.afterAll(async () => {
-		await context?.close();
+		await context.close();
 	});
 
 	test(`main draw: ${POSTCODE} has not won`, async () => {

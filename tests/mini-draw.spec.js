@@ -17,7 +17,7 @@ test.describe.serial('mini draw', () => {
 	});
 
 	test.afterAll(async () => {
-		await context.close();
+		await context?.close();
 	});
 
 	test(`mini draw: ${POSTCODE} has not won`, async () => {

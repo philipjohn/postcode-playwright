@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 // Read credentials from environment variables. Set these in a local .env file
 // (see .env.example) or via GitHub Actions secrets.
 if (!process.env.POSTCODE || !process.env.EMAIL) {
@@ -37,21 +39,30 @@ export async function loginAndBlockNetworks(browser) {
 	// Dismiss the cookie notice that appears on first visit
 	await page.getByRole('button', { name: 'No thanks' }).click();
 
-	// Open the sign-in modal. There are multiple "Sign in" buttons in the DOM (mobile nav,
-	// sign-in modal, and desktop nav); nth(2) targets the desktop navigation button.
-	await page.getByRole('button', { name: 'Sign in' }).nth(2).click();
+	// Open the sign-in modal. Logged-out visitors are now redirected to a /join/ landing page
+	// with a single header "Sign in" button; the classic layout had several (hidden mobile
+	// nav, hidden modal, visible desktop nav). Click whichever one is visible.
+	await page.getByRole('button', { name: 'Sign in' }).filter({ visible: true }).first().click();
 
-	// Fill in postcode and email within the sign-in modal.
-	await page.getByRole('textbox', { name: 'Your postcode Your postcode' }).fill(POSTCODE.toLowerCase());
-	await page.getByRole('textbox', { name: 'Your email address Your email' }).fill(EMAIL);
-
-	// Submit the sign-in form, scoped to avoid matching the registration form
-	await page.locator('form').filter({ hasText: 'Sign into your account Not a' }).getByRole('button').click();
+	// Scope to the sign-in form: the landing page has its own "Your postcode" textboxes
+	// (for registration) that would otherwise also match.
+	const signInForm = page.locator('form').filter({ hasText: 'Sign into your account' });
+	await signInForm.getByRole('textbox', { name: 'Your postcode' }).fill(POSTCODE.toLowerCase());
+	await signInForm.getByRole('textbox', { name: 'Your email address' }).fill(EMAIL);
+	await signInForm.getByRole('button').click();
+	await expect(signInForm).toBeHidden({ timeout: 15000 });
 
 	// Dismiss the GDPR consent dialog if it appears (shown on first login of the day)
 	const disagreeButton = page.getByRole('button', { name: 'DISAGREE' });
-	if (await disagreeButton.isVisible({ timeout: 5000 }).catch(() => false)) {
+	// (isVisible() doesn't wait, so use waitFor() to give the dialog time to appear.)
+	if (await disagreeButton.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false)) {
 		await disagreeButton.click();
+	}
+
+	// Signing in from the /join/ landing page may leave us there; go to the homepage so
+	// callers start from the Main Draw page as before.
+	if (new URL(page.url()).pathname.startsWith('/join')) {
+		await page.goto('https://pickmypostcode.com/');
 	}
 
 	return { context, page };

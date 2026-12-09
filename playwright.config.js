@@ -14,6 +14,8 @@ dotenv.config();
  */
 export default defineConfig({
 	testDir: './tests',
+	/* Login now goes via a landing page and redirect; allow more than the 30s default. */
+	timeout: 60000,
 	/* Run tests in files in parallel */
 	fullyParallel: true,
 	/* Fail the build on CI if you accidentally left test.only in the source code. */
